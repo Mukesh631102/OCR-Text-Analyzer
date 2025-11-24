@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OCR Text Analyzer - Extract and Analyze Text from Images</title>
+    <style>
+        :root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  /* RGB versions for opacity control */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  /* Background color tokens (Light Mode) */
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --letter-spacing-tight: -0.01em;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+    0 4px 6px -2px rgba(0, 0, 0, 0.02);
+
+  /* Animation */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* Custom App Colors */
+  --color-positive: #10B981;
+  --color-negative: #EF4444;
+  --color-neutral: #8B5CF6;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-gray-400-rgb: 119, 124, 124;
+    --color-teal-300-rgb: 50, 184, 198;
+    --color-gray-300-rgb: 167, 169, 169;
+    --color-gray-200-rgb: 245, 245, 245;
+
+    --color-bg-1: rgba(29, 78, 216, 0.15);
+    --color-bg-2: rgba(180, 83, 9, 0.15);
+    --color-bg-3: rgba(21, 128, 61, 0.15);
+    --color-bg-4: rgba(185, 28, 28, 0.15);
+    --color-bg-5: rgba(107, 33, 168, 0.15);
+    --color-bg-6: rgba(194, 65, 12, 0.15);
+    --color-bg-7: rgba(190, 24, 93, 0.15);
+    --color-bg-8: rgba(8, 145, 178, 0.15);
+
+    --color-background: var(--color-charcoal-700);
+    --color-surface: var(--color-charcoal-800);
+    --color-text: var(--color-gray-200);
+    --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+    --color-primary: var(--color-teal-300);
+    --color-primary-hover: var(--color-teal-400);
+    --color-primary-active: var(--color-teal-800);
+    --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+    --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+    --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-error: var(--color-red-400);
+    --color-success: var(--color-teal-300);
+    --color-warning: var(--color-orange-400);
+    --color-info: var(--color-gray-300);
+    --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+    --color-btn-primary-text: var(--color-slate-900);
+    --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+  }
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: var(--font-family-base);
+    background-color: var(--color-background);
+    color: var(--color-text);
+    line-height: var(--line-height-normal);
+    -webkit-font-smoothing: antialiased;
+}
+
+.container {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: var(--space-20);
+}
+
+/* Header */
+.header {
+    text-align: center;
+    margin-bottom: var(--space-32);
+    padding: var(--space-24) 0;
+}
+
+.header h1 {
+    font-size: var(--font-size-4xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+    margin-bottom: var(--space-8);
+    letter-spacing: var(--letter-spacing-tight);
+}
+
+.header p {
+    font-size: var(--font-size-lg);
+    color: var(--color-text-secondary);
+}
+
+/* Main Layout */
+.main-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: var(--space-24);
+    margin-bottom: var(--space-24);
+}
+
+@media (max-width: 968px) {
+    .main-layout {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Card */
+.card {
+    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-card-border);
+    box-shadow: var(--shadow-sm);
+    padding: var(--space-24);
+    transition: box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.card-title {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+    margin-bottom: var(--space-16);
+    color: var(--color-text);
+}
+
+/* Upload Area */
+.upload-area {
+    border: 2px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+    padding: var(--space-32);
+    text-align: center;
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--ease-standard);
+    background-color: var(--color-bg-1);
+}
+
+.upload-area.drag-over {
+    border-color: var(--color-primary);
+    background-color: var(--color-bg-3);
+}
+
+.upload-area:hover {
+    border-color: var(--color-primary);
+}
+
+.upload-icon {
+    font-size: 48px;
+    margin-bottom: var(--space-16);
+}
+
+.upload-text {
+    font-size: var(--font-size-lg);
+    color: var(--color-text);
+    margin-bottom: var(--space-8);
+    font-weight: var(--font-weight-medium);
+}
+
+.upload-subtext {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-4);
+}
+
+.file-input {
+    display: none;
+}
+
+/* Image Preview */
+.preview-container {
+    margin-top: var(--space-20);
+    display: none;
+}
+
+.preview-container.show {
+    display: block;
+}
+
+.preview-image {
+    width: 100%;
+    max-height: 400px;
+    object-fit: contain;
+    border-radius: var(--radius-base);
+    border: 1px solid var(--color-border);
+    margin-bottom: var(--space-12);
+}
+
+.image-info {
+    display: flex;
+    justify-content: space-between;
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-12);
+}
+
+/* Buttons */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: var(--space-10) var(--space-20);
+    border-radius: var(--radius-base);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--ease-standard);
+    border: none;
+    text-decoration: none;
+    gap: var(--space-8);
+}
+
+.btn-primary {
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+}
+
+.btn-primary:hover:not(:disabled) {
+    background: var(--color-primary-hover);
+}
+
+.btn-secondary {
+    background: var(--color-secondary);
+    color: var(--color-text);
+    border: 1px solid var(--color-border);
+}
+
+.btn-secondary:hover:not(:disabled) {
+    background: var(--color-secondary-hover);
+}
+
+.btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-full {
+    width: 100%;
+}
+
+.btn-group {
+    display: flex;
+    gap: var(--space-12);
+    margin-top: var(--space-16);
+}
+
+/* Loading Spinner */
+.loading-spinner {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--color-btn-primary-text);
+    border-top-color: transparent;
+    border-radius: 50%;
+    animation: spin 0.6s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* Results Section */
+.results-section {
+    display: none;
+}
+
+.results-section.show {
+    display: block;
+}
+
+/* Tabs */
+.tabs {
+    display: flex;
+    gap: var(--space-4);
+    margin-bottom: var(--space-20);
+    border-bottom: 1px solid var(--color-border);
+    overflow-x: auto;
+}
+
+.tab {
+    padding: var(--space-12) var(--space-20);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--color-text-secondary);
+    font-size: var(--font-size-base);
+    font-weight: var(--font-weight-medium);
+    cursor: pointer;
+    transition: all var(--duration-normal) var(--ease-standard);
+    white-space: nowrap;
+}
+
+.tab:hover {
+    color: var(--color-text);
+}
+
+.tab.active {
+    color: var(--color-primary);
+    border-bottom-color: var(--color-primary);
+}
+
+.tab-content {
+    display: none;
+}
+
+.tab-content.active {
+    display: block;
+    animation: fadeIn 0.3s var(--ease-standard);
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Text Area */
+.text-output {
+    width: 100%;
+    min-height: 300px;
+    padding: var(--space-16);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-base);
+    font-family: var(--font-family-mono);
+    font-size: var(--font-size-sm);
+    color: var(--color-text);
+    background-color: var(--color-surface);
+    resize: vertical;
+    line-height: 1.6;
+}
+
+/* Statistics */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: var(--space-16);
+    margin-top: var(--space-16);
+}
+
+.stat-item {
+    padding: var(--space-16);
+    background: var(--color-bg-2);
+    border-radius: var(--radius-base);
+    border: 1px solid var(--color-card-border);
+}
+
+.stat-label {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-secondary);
+    margin-bottom: var(--space-4);
+}
+
+.stat-value {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    color: var(--color-text);
+}
+
+/* Sentiment */
+.sentiment-display {
+    padding: var(--space-20);
+    background: var(--color-bg-1);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--color-card-border);
+    margin-bottom: var(--space-20);
+}
+
+.sentiment-label {
+    font-size: var(--font-size-2xl);
+    font-weight: var(--font-weight-bold);
+    margin-bottom: var(--space-12);
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+}
+
+.sentiment-positive { color: var(--color-positive); }
+.sentiment-negative { color: var(--color-negative); }
+.sentiment-neutral { color: var(--color-neutral); }
+
+.confidence-bar {
+    width: 100%;
+    height: 24px;
+    background: var(--color-secondary);
+    border-radius: var(--radius-full);
+    overflow: hidden;
+    margin-top: var(--space-12);
+}
+
+.confidence-fill {
+    height: 100%;
+    transition: width 0.5s var(--ease-standard);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-bold);
+}
+
+.confidence-fill.positive { background: var(--color-positive); }
+.confidence-fill.negative { background: var(--color-negative); }
+.confidence-fill.neutral { background: var(--color-neutral); }
+
+/* Keywords */
+.keywords-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-8);
+    margin-top: var(--space-16);
+}
+
+.keyword-chip {
+    padding: var(--space-6) var(--space-16);
+    background: var(--color-primary);
+    color: var(--color-btn-primary-text);
+    border-radius: var(--radius-full);
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+}
+
+/* Entities */
+.entity-list {
+    margin-top: var(--space-16);
+}
+
+.entity-item {
+    padding: var(--space-12);
+    background: var(--color-bg-3);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-base);
+    margin-bottom: var(--space-8);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.entity-text {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+}
+
+.entity-type {
+    padding: var(--space-4) var(--space-12);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    font-size: var(--font-size-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+
+/* Language Badge */
+.language-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-8);
+    padding: var(--space-8) var(--space-16);
+    background: var(--color-bg-5);
+    border: 1px solid var(--color-card-border);
+    border-radius: var(--radius-full);
+    font-weight: var(--font-weight-medium);
+    font-size: var(--font-size-base);
+}
+
+/* Action Buttons */
+.action-buttons {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--space-12);
+    margin-top: var(--space-24);
+}
+
+/* Alert Messages */
+.alert {
+    padding: var(--space-16);
+    border-radius: var(--radius-base);
+    margin-bottom: var(--space-16);
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+}
+
+.alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    border: 1px solid var(--color-negative);
+    color: var(--color-negative);
+}
+
+.alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    border: 1px solid var(--color-positive);
+    color: var(--color-positive);
+}
+
+/* Sentiment Details */
+.sentiment-breakdown {
+    display: grid;
+    gap: var(--space-12);
+    margin-top: var(--space-16);
+}
+
+.sentiment-bar-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-12);
+}
+
+.sentiment-bar-label {
+    width: 80px;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+}
+
+.sentiment-bar-track {
+    flex: 1;
+    height: 20px;
+    background: var(--color-secondary);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+}
+
+.sentiment-bar-value {
+    height: 100%;
+    transition: width 0.5s var(--ease-standard);
+}
+
+.sentiment-bar-percent {
+    width: 50px;
+    text-align: right;
+    font-size: var(--font-size-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text);
+}
+
+/* Hidden utility */
+.hidden {
+    display: none !important;
+}
+
+@font-face {
+  font-family: 'Poppins';
+  src: url('https://fonts.gstatic.com/s/poppins/v20/pxiEyp8kv8JHgFVrLPTed3FBGPaTSQ.woff2') format('woff2');
+}
+
+
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <header class="header">
+            <h1>OCR Text Analyzer</h1>
+            <p>Extract and Analyze Text from Images &amp; Documents</p>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="main-layout">
+            <!-- Upload Section -->
+            <div class="card">
+                <h2 class="card-title">Upload Image or Document</h2>
+                
+                <div class="upload-area" id="uploadArea">
+                    <div class="upload-icon">📁</div>
+                    <div class="upload-text">Drag &amp; Drop your file here</div>
+                    <div class="upload-subtext">or click to browse</div>
+                    <div class="upload-subtext" style="margin-top: var(--space-12);">Supported formats: JPG, PNG, GIF, BMP, TIFF, PDF</div>
+                    <div class="upload-subtext">Max file size: 5MB</div>
+                </div>
+                
+                <input type="file" id="fileInput" class="file-input" accept=".jpg,.jpeg,.png,.gif,.bmp,.tiff,.pdf">
+                
+                <!-- Preview Container -->
+                <div class="preview-container" id="previewContainer">
+                    <img id="previewImage" class="preview-image" alt="Preview">
+                    <div class="image-info">
+                        <span id="fileName"></span>
+                        <span id="fileSize"></span>
+                    </div>
+                    <div class="btn-group">
+                        <button class="btn btn-primary btn-full" id="extractBtn">
+                            <span id="extractBtnText">Extract Text with OCR</span>
+                        </button>
+                    </div>
+                    <button class="btn btn-secondary btn-full" id="removeBtn" style="margin-top: var(--space-12);">Remove Image</button>
+                </div>
+            </div>
+
+            <!-- Initial Instructions -->
+            <div class="card" id="instructionsCard">
+                <h2 class="card-title">How It Works</h2>
+                <div style="color: var(--color-text-secondary); line-height: 1.8;">
+                    <p style="margin-bottom: var(--space-16);"><strong>Step 1:</strong> Upload an image or document containing text</p>
+                    <p style="margin-bottom: var(--space-16);"><strong>Step 2:</strong> Click "Extract Text with OCR" to process the file</p>
+                    <p style="margin-bottom: var(--space-16);"><strong>Step 3:</strong> View extracted text, language detection, sentiment analysis, keywords, and entities</p>
+                    <p style="margin-bottom: var(--space-16);"><strong>Step 4:</strong> Copy, download, or share your results</p>
+                    
+                    <div style="margin-top: var(--space-24); padding: var(--space-16); background: var(--color-bg-1); border-radius: var(--radius-base); border: 1px solid var(--color-card-border);">
+                        <strong style="color: var(--color-text);">Features:</strong>
+                        <ul style="margin-top: var(--space-12); margin-left: var(--space-20); color: var(--color-text-secondary);">
+                            <li style="margin-bottom: var(--space-8);">Text Extraction from Images</li>
+                            <li style="margin-bottom: var(--space-8);">Language Detection</li>
+                            <li style="margin-bottom: var(--space-8);">Sentiment Analysis</li>
+                            <li style="margin-bottom: var(--space-8);">Keyword Extraction</li>
+                            <li style="margin-bottom: var(--space-8);">Named Entity Recognition</li>
+                            <li>Export Results (JSON/TXT)</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Results Preview (Initially Hidden) -->
+            <div class="card results-section" id="resultsPreview">
+                <h2 class="card-title">Quick Results</h2>
+                <div id="quickResults"></div>
+            </div>
+        </div>
+
+        <!-- Detailed Results Section -->
+        <div class="results-section" id="detailedResults">
+            <div class="card">
+                <!-- Tabs -->
+                <div class="tabs">
+                    <button class="tab active" data-tab="extracted">Extracted Text</button>
+                    <button class="tab" data-tab="sentiment">Language &amp; Sentiment</button>
+                    <button class="tab" data-tab="keywords">Keywords &amp; Entities</button>
+                    <button class="tab" data-tab="details">Analysis Details</button>
+                </div>
+
+                <!-- Tab Contents -->
+                <div id="extractedTab" class="tab-content active">
+                    <h3 style="margin-bottom: var(--space-16); font-size: var(--font-size-xl);">Extracted Text</h3>
+                    <textarea id="extractedText" class="text-output" readonly></textarea>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Characters</div>
+                            <div class="stat-value" id="charCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Words</div>
+                            <div class="stat-value" id="wordCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Lines</div>
+                            <div class="stat-value" id="lineCount">0</div>
+                        </div>
+                    </div>
+
+                    <div class="btn-group" style="margin-top: var(--space-20);">
+                        <button class="btn btn-secondary" id="copyTextBtn">📋 Copy Text</button>
+                        <button class="btn btn-secondary" id="downloadTxtBtn">📥 Download TXT</button>
+                    </div>
+                </div>
+
+                <div id="sentimentTab" class="tab-content">
+                    <h3 style="margin-bottom: var(--space-16); font-size: var(--font-size-xl);">Language Detection</h3>
+                    <div class="language-badge">
+                        <span style="font-size: 24px;">🌐</span>
+                        <span id="detectedLanguage">English</span>
+                    </div>
+
+                    <h3 style="margin-top: var(--space-32); margin-bottom: var(--space-16); font-size: var(--font-size-xl);">Sentiment Analysis</h3>
+                    <div class="sentiment-display">
+                        <div class="sentiment-label" id="sentimentLabel">
+                            <span id="sentimentEmoji">😊</span>
+                            <span id="sentimentText">Positive</span>
+                        </div>
+                        <div style="color: var(--color-text-secondary); margin-bottom: var(--space-12);">Confidence Score</div>
+                        <div class="confidence-bar">
+                            <div class="confidence-fill positive" id="confidenceFill" style="width: 0%;">0%</div>
+                        </div>
+                    </div>
+
+                    <h4 style="margin-bottom: var(--space-16); font-size: var(--font-size-lg);">Sentiment Breakdown</h4>
+                    <div class="sentiment-breakdown">
+                        <div class="sentiment-bar-item">
+                            <div class="sentiment-bar-label">Positive</div>
+                            <div class="sentiment-bar-track">
+                                <div class="sentiment-bar-value" id="positiveBar" style="width: 0%; background: var(--color-positive);"></div>
+                            </div>
+                            <div class="sentiment-bar-percent" id="positivePercent">0%</div>
+                        </div>
+                        <div class="sentiment-bar-item">
+                            <div class="sentiment-bar-label">Negative</div>
+                            <div class="sentiment-bar-track">
+                                <div class="sentiment-bar-value" id="negativeBar" style="width: 0%; background: var(--color-negative);"></div>
+                            </div>
+                            <div class="sentiment-bar-percent" id="negativePercent">0%</div>
+                        </div>
+                        <div class="sentiment-bar-item">
+                            <div class="sentiment-bar-label">Neutral</div>
+                            <div class="sentiment-bar-track">
+                                <div class="sentiment-bar-value" id="neutralBar" style="width: 0%; background: var(--color-neutral);"></div>
+                            </div>
+                            <div class="sentiment-bar-percent" id="neutralPercent">0%</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="keywordsTab" class="tab-content">
+                    <h3 style="margin-bottom: var(--space-16); font-size: var(--font-size-xl);">Top Keywords</h3>
+                    <div class="keywords-container" id="keywordsContainer"></div>
+
+                    <h3 style="margin-top: var(--space-32); margin-bottom: var(--space-16); font-size: var(--font-size-xl);">Named Entities</h3>
+                    <div class="entity-list" id="entityList"></div>
+                </div>
+
+                <div id="detailsTab" class="tab-content">
+                    <h3 style="margin-bottom: var(--space-16); font-size: var(--font-size-xl);">Analysis Details</h3>
+                    
+                    <div class="stats-grid">
+                        <div class="stat-item">
+                            <div class="stat-label">Processing Time</div>
+                            <div class="stat-value" id="processingTime">0s</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Language</div>
+                            <div class="stat-value" style="font-size: var(--font-size-lg);" id="languageDetail">English</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Total Entities</div>
+                            <div class="stat-value" id="entityCount">0</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-label">Keywords Found</div>
+                            <div class="stat-value" id="keywordCount">0</div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: var(--space-24); padding: var(--space-20); background: var(--color-bg-2); border-radius: var(--radius-lg); border: 1px solid var(--color-card-border);">
+                        <h4 style="margin-bottom: var(--space-12); font-size: var(--font-size-lg);">Complete Analysis Data</h4>
+                        <textarea id="jsonOutput" class="text-output" readonly style="min-height: 200px; font-size: var(--font-size-xs);"></textarea>
+                    </div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="downloadJsonBtn">📊 Download JSON</button>
+                    <button class="btn btn-secondary" id="downloadResultsTxtBtn">📄 Download Results TXT</button>
+                    <button class="btn btn-secondary" id="newAnalysisBtn">🔄 New Analysis</button>
+                    <button class="btn btn-secondary" id="clearAllBtn">🗑️ Clear All</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/tesseract.js@v4/dist/tesseract.min.js"></script>
+    <script>
+        // Application State
+        let currentFile = null;
+        let analysisResults = null;
+        let tesseractWorker = null;
+
+        // Stopwords for keyword extraction
+        const stopwords = ['a', 'an', 'the', 'and', 'or', 'but', 'in', 'on', 'at', 'to', 'for', 'of', 'with', 'is', 'are', 'was', 'were', 'be', 'been', 'being', 'have', 'has', 'had', 'do', 'does', 'did', 'will', 'would', 'could', 'should', 'may', 'might', 'can', 'as', 'by', 'from', 'it', 'this', 'that', 'these', 'those', 'i', 'you', 'he', 'she', 'we', 'they', 'what', 'which', 'who', 'when', 'where', 'why', 'how'];
+
+        // Positive words for sentiment analysis
+        const positiveWords = ['good', 'great', 'excellent', 'amazing', 'wonderful', 'perfect', 'best', 'love', 'fantastic', 'awesome', 'happy', 'beautiful', 'brilliant', 'outstanding', 'superb', 'incredible', 'exceptional', 'remarkable', 'terrific', 'splendid', 'magnificent', 'superior', 'fine', 'pleasant', 'delightful', 'charming', 'lovely'];
+
+        // Negative words for sentiment analysis
+        const negativeWords = ['bad', 'terrible', 'awful', 'horrible', 'worst', 'hate', 'poor', 'evil', 'ugly', 'stupid', 'dumb', 'annoying', 'useless', 'waste', 'pathetic', 'disappointing', 'disgusting', 'mediocre', 'inferior', 'unpleasant', 'dreadful', 'abysmal', 'tragic', 'dull', 'boring', 'painful'];
+
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const previewImage = document.getElementById('previewImage');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const extractBtn = document.getElementById('extractBtn');
+        const removeBtn = document.getElementById('removeBtn');
+        const instructionsCard = document.getElementById('instructionsCard');
+        const resultsPreview = document.getElementById('resultsPreview');
+        const detailedResults = document.getElementById('detailedResults');
+
+        // Upload Area Click
+        uploadArea.addEventListener('click', () => fileInput.click());
+
+        // File Input Change
+        fileInput.addEventListener('change', handleFileSelect);
+
+        // Drag and Drop
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        // Handle File Selection
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                handleFile(file);
+            }
+        }
+
+        // Handle File
+        function handleFile(file) {
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/bmp', 'image/tiff', 'application/pdf'];
+            if (!validTypes.includes(file.type)) {
+                showAlert('error', 'Invalid file type. Please upload JPG, PNG, GIF, BMP, TIFF, or PDF.');
+                return;
+            }
+
+            // Validate file size (5MB)
+            const maxSize = 5 * 1024 * 1024;
+            if (file.size > maxSize) {
+                showAlert('error', 'File size exceeds 5MB limit.');
+                return;
+            }
+
+            currentFile = file;
+            displayFilePreview(file);
+        }
+
+        // Display File Preview
+        function displayFilePreview(file) {
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+
+            // Show preview for images
+            if (file.type.startsWith('image/')) {
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    previewImage.src = e.target.result;
+                    previewContainer.classList.add('show');
+                    instructionsCard.style.display = 'none';
+                };
+                reader.readAsDataURL(file);
+            } else {
+                // For PDFs, show a placeholder
+                previewImage.src = 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 200 200"%3E%3Crect fill="%23f0f0f0" width="200" height="200"/%3E%3Ctext x="50%25" y="50%25" font-size="60" text-anchor="middle" dy=".3em" fill="%23999"%3E📄%3C/text%3E%3C/svg%3E';
+                previewContainer.classList.add('show');
+                instructionsCard.style.display = 'none';
+            }
+        }
+
+        // Format File Size
+        function formatFileSize(bytes) {
+            if (bytes < 1024) return bytes + ' B';
+            if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + ' KB';
+            return (bytes / (1024 * 1024)).toFixed(1) + ' MB';
+        }
+
+        // Remove Image
+        removeBtn.addEventListener('click', () => {
+            currentFile = null;
+            fileInput.value = '';
+            previewContainer.classList.remove('show');
+            instructionsCard.style.display = 'block';
+            resultsPreview.classList.remove('show');
+            detailedResults.classList.remove('show');
+        });
+
+        // Extract Text Button
+        extractBtn.addEventListener('click', async () => {
+            if (!currentFile) return;
+
+            // Show loading state
+            extractBtn.disabled = true;
+            document.getElementById('extractBtnText').innerHTML = '<span class="loading-spinner"></span> Initializing OCR...';
+
+            try {
+                // Perform real OCR analysis
+                await performRealOCRAnalysis();
+                showAlert('success', 'Text extraction completed successfully!');
+            } catch (error) {
+                console.error('OCR Error:', error);
+                showAlert('error', 'OCR processing failed: ' + error.message);
+            } finally {
+                // Reset button
+                extractBtn.disabled = false;
+                document.getElementById('extractBtnText').textContent = 'Extract Text with OCR';
+            }
+        });
+
+        // Perform Real OCR Analysis
+        async function performRealOCRAnalysis() {
+            const startTime = Date.now();
+
+            // Initialize Tesseract worker if not already done
+            if (!tesseractWorker) {
+                document.getElementById('extractBtnText').innerHTML = '<span class="loading-spinner"></span> Loading OCR Engine...';
+                tesseractWorker = await Tesseract.createWorker({
+                    logger: m => {
+                        if (m.status === 'recognizing text') {
+                            const progress = Math.round(m.progress * 100);
+                            document.getElementById('extractBtnText').innerHTML = `<span class="loading-spinner"></span> Processing: ${progress}%`;
+                        }
+                    }
+                });
+                await tesseractWorker.loadLanguage('eng');
+                await tesseractWorker.initialize('eng');
+            }
+
+            document.getElementById('extractBtnText').innerHTML = '<span class="loading-spinner"></span> Extracting Text...';
+
+            // Perform OCR on the uploaded image
+            const { data: { text } } = await tesseractWorker.recognize(currentFile);
+
+            // If no text was extracted
+            if (!text || text.trim().length === 0) {
+                throw new Error('No text detected in the image. Please try a different image with clear text.');
+            }
+
+            document.getElementById('extractBtnText').innerHTML = '<span class="loading-spinner"></span> Analyzing Text...';
+
+            // Analyze the extracted text
+            const extractedText = text.trim();
+            const sentiment = analyzeSentiment(extractedText);
+            const keywords = extractKeywords(extractedText);
+            const entities = extractEntities(extractedText);
+            const language = detectLanguage(extractedText);
+
+            // Create analysis results
+            analysisResults = {
+                extracted_text: extractedText,
+                language: language,
+                sentiment: sentiment,
+                keywords: keywords,
+                named_entities: entities,
+                statistics: {
+                    characters: extractedText.length,
+                    words: extractedText.split(/\s+/).filter(w => w.length > 0).length,
+                    lines: extractedText.split('\n').filter(l => l.trim().length > 0).length,
+                    processing_time: ((Date.now() - startTime) / 1000).toFixed(1) + 's'
+                }
+            };
+
+            displayResults();
+        }
+
+        // Analyze Sentiment
+        function analyzeSentiment(text) {
+            const lowerText = text.toLowerCase();
+            const words = lowerText.match(/\b\w+\b/g) || [];
+
+            let positiveCount = 0;
+            let negativeCount = 0;
+
+            words.forEach(word => {
+                if (positiveWords.includes(word)) positiveCount++;
+                if (negativeWords.includes(word)) negativeCount++;
+            });
+
+            const totalSentimentWords = positiveCount + negativeCount;
+            
+            let label, confidence, positive, negative, neutral;
+
+            if (totalSentimentWords === 0) {
+                // Neutral by default
+                label = 'Neutral';
+                confidence = 0.75;
+                positive = 0.15;
+                negative = 0.10;
+                neutral = 0.75;
+            } else {
+                const score = (positiveCount - negativeCount) / totalSentimentWords;
+                
+                if (score > 0.2) {
+                    label = 'Positive';
+                    confidence = Math.min(0.5 + (score * 0.5), 0.99);
+                    positive = confidence;
+                    negative = (negativeCount / (words.length || 1)) * 2;
+                    neutral = Math.max(0.05, 1 - positive - negative);
+                } else if (score < -0.2) {
+                    label = 'Negative';
+                    confidence = Math.min(0.5 + (Math.abs(score) * 0.5), 0.99);
+                    negative = confidence;
+                    positive = (positiveCount / (words.length || 1)) * 2;
+                    neutral = Math.max(0.05, 1 - positive - negative);
+                } else {
+                    label = 'Neutral';
+                    confidence = 0.70 + Math.random() * 0.15;
+                    neutral = confidence;
+                    positive = (positiveCount / (words.length || 1)) * 3;
+                    negative = (negativeCount / (words.length || 1)) * 3;
+                }
+            }
+
+            // Normalize values
+            const total = positive + negative + neutral;
+            positive = positive / total;
+            negative = negative / total;
+            neutral = neutral / total;
+
+            return {
+                label: label,
+                confidence: confidence,
+                details: {
+                    positive: positive,
+                    negative: negative,
+                    neutral: neutral
+                }
+            };
+        }
+
+        // Extract Keywords
+        function extractKeywords(text) {
+            const words = text.toLowerCase().match(/\b\w+\b/g) || [];
+            const wordFreq = {};
+
+            words.forEach(word => {
+                // Filter stopwords and short words
+                if (word.length >= 4 && !stopwords.includes(word)) {
+                    wordFreq[word] = (wordFreq[word] || 0) + 1;
+                }
+            });
+
+            // Sort by frequency and get top 10
+            const sortedWords = Object.entries(wordFreq)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 10)
+                .map(([word]) => word);
+
+            return sortedWords.length > 0 ? sortedWords : ['No keywords found'];
+        }
+
+        // Extract Entities
+        function extractEntities(text) {
+            const entities = [];
+            const lines = text.split('\n');
+
+            // Find capitalized words (potential names)
+            const capitalizedPattern = /\b[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*\b/g;
+            const matches = text.match(capitalizedPattern) || [];
+            const uniqueMatches = [...new Set(matches)];
+
+            uniqueMatches.slice(0, 5).forEach(match => {
+                if (match.split(' ').length > 1) {
+                    entities.push({ text: match, type: 'ORGANIZATION/PERSON' });
+                } else {
+                    entities.push({ text: match, type: 'PERSON' });
+                }
+            });
+
+            // Find numbers and dates
+            const numberPattern = /\b\d{1,3}(,\d{3})*(\.\d+)?\b|\b\d+\b/g;
+            const numbers = text.match(numberPattern) || [];
+            const uniqueNumbers = [...new Set(numbers)].slice(0, 3);
+            
+            uniqueNumbers.forEach(num => {
+                entities.push({ text: num, type: 'NUMBER' });
+            });
+
+            // Find email patterns
+            const emailPattern = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b/g;
+            const emails = text.match(emailPattern) || [];
+            
+            emails.forEach(email => {
+                entities.push({ text: email, type: 'EMAIL' });
+            });
+
+            // Find URLs
+            const urlPattern = /https?:\/\/[^\s]+/g;
+            const urls = text.match(urlPattern) || [];
+            
+            urls.forEach(url => {
+                entities.push({ text: url, type: 'URL' });
+            });
+
+            return entities.length > 0 ? entities : [{ text: 'No entities detected', type: 'NONE' }];
+        }
+
+        // Detect Language
+        function detectLanguage(text) {
+            // Simple language detection - check for common English words
+            const englishWords = ['the', 'is', 'at', 'which', 'on', 'a', 'an', 'as', 'are', 'was', 'were', 'been', 'be', 'have', 'has', 'had', 'do', 'does', 'did'];
+            const lowerText = text.toLowerCase();
+            let englishWordCount = 0;
+
+            englishWords.forEach(word => {
+                const regex = new RegExp('\\b' + word + '\\b', 'g');
+                const matches = lowerText.match(regex);
+                if (matches) englishWordCount += matches.length;
+            });
+
+            const totalWords = text.split(/\s+/).length;
+            const englishRatio = englishWordCount / totalWords;
+
+            if (englishRatio > 0.05) {
+                return 'English';
+            } else {
+                return 'Other Language';
+            }
+        }
+
+        // Display Results
+        function displayResults() {
+            // Show results sections
+            resultsPreview.classList.add('show');
+            detailedResults.classList.add('show');
+
+            // Quick Results Preview
+            const quickResults = document.getElementById('quickResults');
+            quickResults.innerHTML = `
+                <div style="margin-bottom: var(--space-16);">
+                    <strong style="color: var(--color-text);">Status:</strong>
+                    <span style="color: var(--color-positive); margin-left: var(--space-8);">✓ Extraction Complete</span>
+                </div>
+                <div style="margin-bottom: var(--space-16);">
+                    <strong style="color: var(--color-text);">Words Extracted:</strong>
+                    <span style="margin-left: var(--space-8);">${analysisResults.statistics.words}</span>
+                </div>
+                <div style="margin-bottom: var(--space-16);">
+                    <strong style="color: var(--color-text);">Sentiment:</strong>
+                    <span style="margin-left: var(--space-8);">${getSentimentEmoji(analysisResults.sentiment.label)} ${analysisResults.sentiment.label}</span>
+                </div>
+                <div>
+                    <strong style="color: var(--color-text);">Language:</strong>
+                    <span style="margin-left: var(--space-8);">🌐 ${analysisResults.language}</span>
+                </div>
+            `;
+
+            // Extracted Text Tab
+            document.getElementById('extractedText').value = analysisResults.extracted_text;
+            document.getElementById('charCount').textContent = analysisResults.statistics.characters.toLocaleString();
+            document.getElementById('wordCount').textContent = analysisResults.statistics.words.toLocaleString();
+            document.getElementById('lineCount').textContent = analysisResults.statistics.lines;
+
+            // Sentiment Tab
+            document.getElementById('detectedLanguage').textContent = analysisResults.language;
+            
+            const sentimentLabel = document.getElementById('sentimentLabel');
+            const sentimentClass = `sentiment-${analysisResults.sentiment.label.toLowerCase()}`;
+            sentimentLabel.className = `sentiment-label ${sentimentClass}`;
+            
+            document.getElementById('sentimentEmoji').textContent = getSentimentEmoji(analysisResults.sentiment.label);
+            document.getElementById('sentimentText').textContent = analysisResults.sentiment.label;
+            
+            const confidenceFill = document.getElementById('confidenceFill');
+            confidenceFill.className = `confidence-fill ${analysisResults.sentiment.label.toLowerCase()}`;
+            setTimeout(() => {
+                confidenceFill.style.width = (analysisResults.sentiment.confidence * 100) + '%';
+                confidenceFill.textContent = Math.round(analysisResults.sentiment.confidence * 100) + '%';
+            }, 100);
+
+            // Sentiment Breakdown
+            setTimeout(() => {
+                document.getElementById('positiveBar').style.width = (analysisResults.sentiment.details.positive * 100) + '%';
+                document.getElementById('positivePercent').textContent = Math.round(analysisResults.sentiment.details.positive * 100) + '%';
+                
+                document.getElementById('negativeBar').style.width = (analysisResults.sentiment.details.negative * 100) + '%';
+                document.getElementById('negativePercent').textContent = Math.round(analysisResults.sentiment.details.negative * 100) + '%';
+                
+                document.getElementById('neutralBar').style.width = (analysisResults.sentiment.details.neutral * 100) + '%';
+                document.getElementById('neutralPercent').textContent = Math.round(analysisResults.sentiment.details.neutral * 100) + '%';
+            }, 200);
+
+            // Keywords
+            const keywordsContainer = document.getElementById('keywordsContainer');
+            keywordsContainer.innerHTML = analysisResults.keywords.map(keyword => 
+                `<div class="keyword-chip">${keyword}</div>`
+            ).join('');
+
+            // Entities
+            const entityList = document.getElementById('entityList');
+            entityList.innerHTML = analysisResults.named_entities.map(entity => 
+                `<div class="entity-item">
+                    <span class="entity-text">${entity.text}</span>
+                    <span class="entity-type">${entity.type}</span>
+                </div>`
+            ).join('');
+
+            // Details Tab
+            document.getElementById('processingTime').textContent = analysisResults.statistics.processing_time;
+            document.getElementById('languageDetail').textContent = analysisResults.language;
+            document.getElementById('entityCount').textContent = analysisResults.named_entities.length;
+            document.getElementById('keywordCount').textContent = analysisResults.keywords.length;
+            document.getElementById('jsonOutput').value = JSON.stringify(analysisResults, null, 2);
+        }
+
+        // Get Sentiment Emoji
+        function getSentimentEmoji(sentiment) {
+            const emojis = {
+                'Positive': '😊',
+                'Negative': '😞',
+                'Neutral': '😐'
+            };
+            return emojis[sentiment] || '😐';
+        }
+
+        // Tab Switching
+        document.querySelectorAll('.tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const tabName = tab.dataset.tab;
+                
+                // Remove active class from all tabs and contents
+                document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                
+                // Add active class to clicked tab and corresponding content
+                tab.classList.add('active');
+                document.getElementById(tabName + 'Tab').classList.add('active');
+            });
+        });
+
+        // Copy Text Button
+        document.getElementById('copyTextBtn').addEventListener('click', () => {
+            const text = document.getElementById('extractedText').value;
+            copyToClipboard(text, 'Text copied to clipboard!');
+        });
+
+        // Download TXT Button
+        document.getElementById('downloadTxtBtn').addEventListener('click', () => {
+            const text = document.getElementById('extractedText').value;
+            downloadFile(text, 'extracted-text.txt', 'text/plain');
+        });
+
+        // Download JSON Button
+        document.getElementById('downloadJsonBtn').addEventListener('click', () => {
+            const json = JSON.stringify(analysisResults, null, 2);
+            downloadFile(json, 'ocr-analysis.json', 'application/json');
+        });
+
+        // Download Results TXT Button
+        document.getElementById('downloadResultsTxtBtn').addEventListener('click', () => {
+            const results = formatResultsAsText();
+            downloadFile(results, 'ocr-results.txt', 'text/plain');
+        });
+
+        // New Analysis Button
+        document.getElementById('newAnalysisBtn').addEventListener('click', () => {
+            resultsPreview.classList.remove('show');
+            detailedResults.classList.remove('show');
+            analysisResults = null;
+            // Keep the current image loaded
+        });
+
+        // Clear All Button
+        document.getElementById('clearAllBtn').addEventListener('click', () => {
+            currentFile = null;
+            analysisResults = null;
+            fileInput.value = '';
+            previewContainer.classList.remove('show');
+            resultsPreview.classList.remove('show');
+            detailedResults.classList.remove('show');
+            instructionsCard.style.display = 'block';
+        });
+
+        // Copy to Clipboard Function
+        function copyToClipboard(text, message) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showAlert('success', message);
+            } catch (err) {
+                showAlert('error', 'Failed to copy to clipboard');
+            }
+            document.body.removeChild(textarea);
+        }
+
+        // Download File Function
+        function downloadFile(content, filename, type) {
+            const blob = new Blob([content], { type: type });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showAlert('success', `Downloaded ${filename}`);
+        }
+
+        // Format Results as Text
+        function formatResultsAsText() {
+            return `
+OCR TEXT ANALYSIS RESULTS
+${'='.repeat(50)}
+
+EXTRACTED TEXT:
+${'-'.repeat(50)}
+${analysisResults.extracted_text}
+
+STATISTICS:
+${'-'.repeat(50)}
+Characters: ${analysisResults.statistics.characters}
+Words: ${analysisResults.statistics.words}
+Lines: ${analysisResults.statistics.lines}
+Processing Time: ${analysisResults.statistics.processing_time}
+
+LANGUAGE DETECTION:
+${'-'.repeat(50)}
+Language: ${analysisResults.language}
+
+SENTIMENT ANALYSIS:
+${'-'.repeat(50)}
+Overall Sentiment: ${analysisResults.sentiment.label}
+Confidence: ${Math.round(analysisResults.sentiment.confidence * 100)}%
+
+Sentiment Breakdown:
+- Positive: ${Math.round(analysisResults.sentiment.details.positive * 100)}%
+- Negative: ${Math.round(analysisResults.sentiment.details.negative * 100)}%
+- Neutral: ${Math.round(analysisResults.sentiment.details.neutral * 100)}%
+
+TOP KEYWORDS:
+${'-'.repeat(50)}
+${analysisResults.keywords.map((k, i) => `${i + 1}. ${k}`).join('\n')}
+
+NAMED ENTITIES:
+${'-'.repeat(50)}
+${analysisResults.named_entities.map(e => `- ${e.text} (${e.type})`).join('\n')}
+
+${'='.repeat(50)}
+Generated by OCR Text Analyzer
+`;
+        }
+
+        // Show Alert Function
+        function showAlert(type, message) {
+            const alert = document.createElement('div');
+            alert.className = `alert alert-${type}`;
+            alert.textContent = message;
+            alert.style.position = 'fixed';
+            alert.style.top = '20px';
+            alert.style.right = '20px';
+            alert.style.zIndex = '10000';
+            alert.style.minWidth = '300px';
+            alert.style.animation = 'slideIn 0.3s var(--ease-standard)';
+            
+            document.body.appendChild(alert);
+            
+            setTimeout(() => {
+                alert.style.animation = 'slideOut 0.3s var(--ease-standard)';
+                setTimeout(() => alert.remove(), 300);
+            }, 3000);
+        }
+
+        // Add animation styles
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(400px); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(400px); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
